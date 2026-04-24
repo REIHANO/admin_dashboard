@@ -46,4 +46,53 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function roles()
+    {
+        return $this->belongsToMany(Role::class)->withTimestamps();
+    }
+
+    public function hasRole(string $roleSlug): bool
+    {
+        return $this->roles()->where('slug', $roleSlug)->exists();
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->roles()->where('is_super_admin', true)->exists();
+    }
+
+    public function hasPermission(string $permissionCode): bool
+    {
+        return $this->roles()
+            ->whereHas('permissions', function ($query) use ($permissionCode) {
+                $query->where('code', $permissionCode);
+            })
+            ->exists();
+    }
+
+    public function canAccessAdmin(): bool
+    {
+        return $this->isSuperAdmin() || $this->roles()->exists();
+    }
+
+    public function canAccessRoute(string $routeName): bool
+    {
+        return $this->isSuperAdmin() || $this->hasPermission($routeName);
+    }
+
+    public function canAccessAny(array $permissionCodes): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        foreach ($permissionCodes as $permissionCode) {
+            if ($this->hasPermission($permissionCode)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

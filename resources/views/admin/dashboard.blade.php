@@ -1,237 +1,135 @@
-@extends('layouts.admin') 
+@extends('layouts.admin')
+
+@section('title', 'Dashboard')
+@section('header', 'Dashboard')
+
 @section('content')
-
-
 <div class="row">
-    <div class="col-lg-4 col-6">
-        <div class="small-box bg-info">
-            <div class="inner">
-                <h3>{{ $totalOrders }}</h3> 
-                <p>Total Pesanan</p>
+    @foreach ($contentStats as $stat)
+        <div class="col-lg-3 col-6">
+            <div class="small-box {{ $stat['color'] }}">
+                <div class="inner">
+                    <h3>{{ $stat['value'] }}</h3>
+                    <p>{{ $stat['label'] }}</p>
+                </div>
+                <div class="icon">
+                    <i class="{{ $stat['icon'] }}"></i>
+                </div>
+                <a href="{{ $stat['link'] }}" class="small-box-footer">
+                    Detail <i class="fas fa-arrow-circle-right"></i>
+                </a>
             </div>
-            <div class="icon">
-                <i class="fas fa-shopping-cart"></i>
-            </div>
-            <a href="/admin/orders" class="small-box-footer">Detail <i class="fas fa-arrow-circle-right"></i>
-</a>
         </div>
-    </div>
-
-    <div class="col-lg-4 col-6">
-        <div class="small-box bg-warning">
-            <div class="inner">
-                <h3>{{ $pendingOrders }}</h3> 
-                <p>Perlu Diproses</p>
-            </div>
-            <div class="icon">
-                <i class="fas fa-clock"></i>
-            </div>
-           <a href="/admin/orders" class="small-box-footer"> Detail <i class="fas fa-arrow-circle-right"></i>
-</a>
-        </div>
-    </div>
-
-    <div class="col-lg-4 col-6">
-        <div class="small-box bg-success">
-            <div class="inner">
-                <h3>{{ $completedOrders }}</h3> 
-                <p>Pesanan Selesai</p>
-            </div>
-            <div class="icon">
-                <i class="fas fa-check-circle"></i>
-            </div>
-            <a href="/admin/orders" class="small-box-footer">Detail <i class="fas fa-arrow-circle-right"></i>
-</a>
-        </div>
-    </div>
+    @endforeach
 </div>
 
-<div class="col-lg-4 col-6">
-    <div class="small-box bg-danger">
-        <div class="inner">
-            <h3>Rp {{ number_format($totalRevenue, 0, ',', '.') }}</h3>
-            <p>Total Pendapatan</p>
-        </div>
-        <div class="icon">
-            <i class="fas fa-money-bill-wave"></i>
-        </div>
-       <a href="/admin/orders" class="small-box-footer">Detail <i class="fas fa-arrow-circle-right"></i>
-</a>
-    </div>
-</div>
-
-
-
 <div class="row">
-
     <div class="col-lg-8">
-
         <div class="card">
-
             <div class="card-header">
-
-                <h3 class="card-title">Grafik Pendapatan</h3>
-
+                <h3 class="card-title">Statistik Konten</h3>
             </div>
-
             <div class="card-body">
-
-                <canvas id="revenue-chart-canvas" height="120"></canvas>
-
+                <canvas id="content-chart-canvas" height="140"></canvas>
             </div>
-
         </div>
-
     </div>
 
     <div class="col-lg-4">
-
         <div class="card">
-
             <div class="card-header">
-
-                <h3 class="card-title">Status Pesanan</h3>
-
+                <h3 class="card-title">Ringkasan</h3>
             </div>
-
             <div class="card-body">
+                <div class="mb-3">
+                    <h2 class="mb-0">{{ $totalContent }}</h2>
+                    <p class="text-muted mb-0">Total semua konten yang dikelola</p>
+                </div>
 
-                <canvas id="order-status-canvas" height="120"></canvas>
-
+                <ul class="list-unstyled mb-0">
+                    <li class="d-flex justify-content-between py-1">
+                        <span>Modul konten</span>
+                        <strong>{{ count($contentStats) }}</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-1">
+                        <span>Project ditampilkan</span>
+                        <strong>{{ $recentProjects->count() }}</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-1">
+                        <span>Total konten</span>
+                        <strong>{{ $totalContent }}</strong>
+                    </li>
+                </ul>
             </div>
-
         </div>
-
     </div>
-
 </div>
-
-
 
 <div class="row">
-
     <div class="col-12">
-
         <div class="card">
-
             <div class="card-header">
-
-                <h3 class="card-title">Pesanan Terbaru</h3>
-
+                <h3 class="card-title">Project Terbaru</h3>
             </div>
-
             <div class="card-body p-0">
-
-                <table class="table table-striped">
-
+                <table class="table table-striped mb-0">
                     <thead>
-
                         <tr>
-
                             <th>#</th>
-
-                            <th>Pelanggan</th>
-
-                            <th>Total</th>
-
-                            <th>Status</th>
-
-                            <th>Tanggal</th>
-
+                            <th>Judul</th>
+                            <th>Kategori</th>
+                            <th>Tahun</th>
+                            <th>Dibuat</th>
                         </tr>
-
                     </thead>
-
                     <tbody>
-
-                        @forelse($recentOrders as $order)
-
-                        <tr>
-
-                            <td>{{ $order->id }}</td>
-
-                            <td>{{ $order->name ?? '-' }}</td>
-
-                            <td>Rp {{ number_format($order->total_price, 0, ',', '.') }}</td>
-
-                            <td>
-
-                                @if($order->status == 'finished')
-
-                                    <span class="badge badge-success">Selesai</span>
-
-                                @elseif($order->status == 'pending')
-
-                                    <span class="badge badge-warning">Pending</span>
-
-                                @else
-
-                                    <span class="badge badge-secondary">{{ $order->status }}</span>
-
-                                @endif
-
-                            </td>
-
-                            <td>{{ $order->created_at->format('d/m/Y') }}</td>
-
-                        </tr>
-
+                        @forelse($recentProjects as $project)
+                            <tr>
+                                <td>{{ $project->id }}</td>
+                                <td>{{ $project->title ?? '-' }}</td>
+                                <td>{{ $project->category ?? '-' }}</td>
+                                <td>{{ $project->year ?? '-' }}</td>
+                                <td>{{ optional($project->created_at)->format('d/m/Y') ?? '-' }}</td>
+                            </tr>
                         @empty
-
-                        <tr><td colspan="5" class="text-center">Belum ada pesanan</td></tr>
-
+                            <tr>
+                                <td colspan="5" class="text-center">Belum ada project</td>
+                            </tr>
                         @endforelse
-
                     </tbody>
-
                 </table>
-
             </div>
-
         </div>
-
     </div>
-
 </div>
-
+@endsection
 
 @push('scripts')
 <script src="{{ asset('adminlte/plugins/chart.js/Chart.min.js') }}"></script>
 <script>
-var revenueCtx = document.getElementById('revenue-chart-canvas').getContext('2d')
-new Chart(revenueCtx, {
-    type: 'line',
-    data: {
-        labels: {!! json_encode($chartLabels) !!},
-        datasets: [{
-            label: 'Pendapatan',
-            data: {!! json_encode($chartData) !!},
-            backgroundColor: 'rgba(60,141,188,0.2)',
-            borderColor: 'rgba(60,141,188,1)',
-            borderWidth: 2,
-            pointRadius: 4,
-            fill: true
-        }]
-    },
-    options: { responsive: true, maintainAspectRatio: false }
-})
-
-var statusCtx = document.getElementById('order-status-canvas').getContext('2d')
-new Chart(statusCtx, {
-    type: 'doughnut',
-    data: {
-        labels: ['Pending', 'Selesai'],
-        datasets: [{
-            data: [{{ $pendingOrders }}, {{ $completedOrders }}],
-            backgroundColor: ['#f39c12', '#00a65a']
-        }]
-    },
-    options: { responsive: true, maintainAspectRatio: false }
-})
-
+    const contentCtx = document.getElementById('content-chart-canvas').getContext('2d')
+    new Chart(contentCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {!! json_encode($chartLabels) !!},
+            datasets: [{
+                data: {!! json_encode($chartData) !!},
+                backgroundColor: [
+                    '#17a2b8',
+                    '#6c757d',
+                    '#007bff',
+                    '#28a745',
+                    '#ffc107',
+                    '#dc3545',
+                    '#343a40',
+                    '#20c997'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    })
 </script>
-
-
 @endpush
-
-@endsection

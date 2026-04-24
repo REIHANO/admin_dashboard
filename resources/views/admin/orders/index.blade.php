@@ -1,5 +1,7 @@
 @extends('layouts.admin') 
 
+@include('layouts.navigation')
+
 @section('title', 'Pesanan Masuk')
 @section('header', 'Daftar Pesanan Masuk')
 

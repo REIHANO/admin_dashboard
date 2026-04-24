@@ -2,7 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AboutSection;
+use App\Models\Contact;
+use App\Models\Experience;
+use App\Models\Expertise;
+use App\Models\HeroSection;
 use App\Models\Order;
+use App\Models\Project;
+use App\Models\SocialLinks;
+use App\Models\Tool;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
@@ -17,31 +25,35 @@ class OrderController extends Controller
     }
 
     public function dashboard(){
-    $totalOrders = \App\Models\Order::count();
-    $pendingOrders = \App\Models\Order::where('status', 'pending')->count();
-    $completedOrders = \App\Models\Order::where('status', 'finished')->count();
-    $totalRevenue = Order::where('status', 'finished')->sum('total_price');
- $recentOrders = Order::latest()->take(10)->get();
-    $chartLabels = collect(range(5, 0))->map(
+        $heroSectionsCount = HeroSection::count();
+        $aboutSectionsCount = AboutSection::count();
+        $projectsCount = Project::count();
+        $experiencesCount = Experience::count();
+        $expertisesCount = Expertise::count();
+        $toolsCount = Tool::count();
+        $contactsCount = Contact::count();
+        $socialLinksCount = SocialLinks::count();
 
-        fn($i) => now()->subMonths($i)->format('M Y')
+        $contentStats = [
+            ['label' => 'Hero Section', 'value' => $heroSectionsCount, 'icon' => 'fas fa-image', 'color' => 'bg-info', 'link' => route('heros.index')],
+            ['label' => 'About Section', 'value' => $aboutSectionsCount, 'icon' => 'fas fa-user', 'color' => 'bg-secondary', 'link' => route('abouts.index')],
+            ['label' => 'Projects', 'value' => $projectsCount, 'icon' => 'fas fa-briefcase', 'color' => 'bg-primary', 'link' => route('projects.index')],
+            ['label' => 'Experiences', 'value' => $experiencesCount, 'icon' => 'fas fa-history', 'color' => 'bg-success', 'link' => route('experiences.index')],
+            ['label' => 'Expertises', 'value' => $expertisesCount, 'icon' => 'fas fa-star', 'color' => 'bg-warning', 'link' => route('expertises.index')],
+            ['label' => 'Tools', 'value' => $toolsCount, 'icon' => 'fas fa-tools', 'color' => 'bg-danger', 'link' => route('tools.index')],
+            ['label' => 'Contacts', 'value' => $contactsCount, 'icon' => 'fas fa-envelope', 'color' => 'bg-dark', 'link' => route('contacts.index')],
+            ['label' => 'Social Links', 'value' => $socialLinksCount, 'icon' => 'fas fa-share-alt', 'color' => 'bg-teal', 'link' => route('socials.index')],
+        ];
 
-    )->values();
+        $chartLabels = collect($contentStats)->pluck('label')->values();
+        $chartData = collect($contentStats)->pluck('value')->values();
+        $totalContent = collect($contentStats)->sum('value');
+        $recentProjects = Project::latest()->take(5)->get();
 
-
-    $chartData = collect(range(5, 0))->map(
-
-        fn($i) => Order::where('status', 'finished')
-
-            ->whereMonth('created_at', now()->subMonths($i)->month)
-
-            ->whereYear('created_at', now()->subMonths($i)->year)
-
-            ->sum('total_price')
-
-    )->values();
-    
-    return view('admin.dashboard', compact('totalOrders','pendingOrders', 'completedOrders', 'totalRevenue', 'recentOrders', 'chartLabels', 'chartData'));
+        return view(
+            'admin.dashboard',
+            compact('contentStats', 'chartLabels', 'chartData', 'totalContent', 'recentProjects')
+        );
     }
     /**
      * Show the form for creating a new resource.
